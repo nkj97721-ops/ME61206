@@ -176,7 +176,7 @@ class MainActivity : Activity() {
                 setPadding(0, dp(3f), 0, dp(3f))
                 if (active) setBackgroundColor(WHITE)
                 setOnClickListener {
-                    if (category == "全部") filters.clear()
+                    if (category == "全部") this@MainActivity.filters.clear()
                     else {
                         filters.remove("全部")
                         if (!filters.add(category)) filters.remove(category)
