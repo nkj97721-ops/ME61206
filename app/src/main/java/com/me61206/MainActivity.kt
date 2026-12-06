@@ -267,8 +267,8 @@ class MainActivity : Activity() {
         if (selected.contains(item.uri)) {
             cell.setForeground(android.graphics.drawable.ColorDrawable(0x66555555))
         }
-        val width = resources.displayMetrics.widthPixels - dp(10f)
-        val tileWidth = width / columns
+        val availableWidth = resources.displayMetrics.widthPixels - dp(10f)
+        val tileWidth = availableWidth / columns
         val params = GridLayout.LayoutParams().apply {
             width = tileWidth
             height = (tileWidth * 16f / 9f).toInt()
