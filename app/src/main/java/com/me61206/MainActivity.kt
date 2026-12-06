@@ -93,7 +93,9 @@ class MainActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == 101) loadMedia()
-    }\n\n    private fun loadMedia() {
+    }
+
+    private fun loadMedia() {
         items.clear()
         val collection = MediaStore.Files.getContentUri("external")
         val projection = arrayOf(
