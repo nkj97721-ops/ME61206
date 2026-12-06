@@ -32,7 +32,7 @@ private const val MUTED = 0xFF777777.toInt()
 class MainActivity : Activity() {
     private data class MediaItem(
         val uri: Uri, val mime: String, val bytes: Long, val date: Long,
-        val category: String, val trashed: Boolean
+        val tags: Set<String>, val trashed: Boolean
     )
 
     private val items = mutableListOf<MediaItem>()
@@ -113,19 +113,14 @@ class MainActivity : Activity() {
                     val mime = cursor.getString(mimeCol) ?: ""
                     val path = (cursor.getString(pathCol) ?: "").lowercase()
                     val name = (cursor.getString(nameCol) ?: "").lowercase()
-                    val category = when {
-                        path.contains("screenrecord") || path.contains("screen record") ||
-                            path.contains("录屏") -> "录屏"
-                        path.contains("screenshot") || path.contains("截屏") ||
-                            name.contains("screenshot") -> "截屏"
-                        path.contains("download") -> "下载"
-                        mime.startsWith("video/") -> "视频"
-                        else -> "图片"
-                    }
+                    val tags = mutableSetOf(if (mime.startsWith("video/")) "视频" else "图片")
+                    if (path.contains("screenrecord") || path.contains("screen record") || path.contains("录屏")) tags.add("录屏")
+                    if (path.contains("screenshot") || path.contains("截屏") || name.contains("screenshot")) tags.add("截屏")
+                    if (path.contains("download")) tags.add("下载")
                     val id = cursor.getLong(idCol)
                     items += MediaItem(
                         ContentUris.withAppendedId(collection, id), mime,
-                        cursor.getLong(sizeCol), cursor.getLong(dateCol), category,
+                        cursor.getLong(sizeCol), cursor.getLong(dateCol), tags,
                         cursor.getInt(trashCol) == 1
                     )
                 }
@@ -235,8 +230,8 @@ class MainActivity : Activity() {
             if (filters.contains("删除")) item.trashed
             else if (item.trashed) false
             else if (active.isEmpty()) true
-            else if (useAnd) active.all { it == item.category }
-            else active.any { it == item.category }
+            else if (useAnd) active.all { it in item.tags }
+            else active.any { it in item.tags }
         }.sortedWith(if (sortBySize) compareByDescending { it.bytes } else compareByDescending { it.date })
     }
 
