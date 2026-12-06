@@ -104,7 +104,7 @@ class MainActivity : Activity() {
             MediaStore.MediaColumns.RELATIVE_PATH, MediaStore.MediaColumns.DISPLAY_NAME,
             MediaStore.MediaColumns.IS_TRASHED
         )
-        val selection = "${MediaStore.MediaColumns.MEDIA_TYPE}=? OR ${MediaStore.MediaColumns.MEDIA_TYPE}=?"
+        val selection = "${MediaStore.Files.FileColumns.MEDIA_TYPE}=? OR ${MediaStore.Files.FileColumns.MEDIA_TYPE}=?"
         val args = arrayOf(
             MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE.toString(),
             MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO.toString()
@@ -171,7 +171,7 @@ class MainActivity : Activity() {
         }
         categories.forEach { category ->
             val active = if (filters.isEmpty()) category == "全部" else filters.contains(category)
-            val tv = label(category.toCharArray().joinToString("\n"), 11f,
+            val tv = label(category.chunked(1).joinToString("\n"), 11f,
                 if (active) BLACK else WHITE, true).apply {
                 setPadding(0, dp(3f), 0, dp(3f))
                 if (active) setBackgroundColor(WHITE)
@@ -265,7 +265,7 @@ class MainActivity : Activity() {
         }
         cell.addView(size)
         if (selected.contains(item.uri)) {
-            cell.foreground = android.graphics.drawable.ColorDrawable(0x66555555)
+            cell.setForeground(android.graphics.drawable.ColorDrawable(0x66555555))
         }
         val width = resources.displayMetrics.widthPixels - dp(10f)
         val tileWidth = width / columns
