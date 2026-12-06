@@ -22,9 +22,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.activity.result.IntentSenderRequest
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
 import java.text.DecimalFormat
 import kotlin.math.max
 
@@ -32,7 +29,7 @@ private const val WHITE = Color.WHITE
 private const val BLACK = Color.BLACK
 private const val MUTED = 0xFF777777.toInt()
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : Activity() {
     private data class MediaItem(
         val uri: Uri, val mime: String, val bytes: Long, val date: Long,
         val category: String, val trashed: Boolean
@@ -51,13 +48,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var actionBar: LinearLayout
     private val categories = listOf("全部", "视频", "图片", "录屏", "截屏", "下载", "删除")
 
-    private val permissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { loadMedia() }
-
-    private val systemRequest = registerForActivityResult(
-        ActivityResultContracts.StartIntentSenderForResult()
-    ) { loadMedia() }
+    private var scaleGestureChanged = false
+    private lateinit var scaleDetector: ScaleGestureDetector
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -70,6 +62,16 @@ class MainActivity : AppCompatActivity() {
             setPadding(5, 2, 5, 0)
         }
         setContentView(root)
+        scaleDetector = ScaleGestureDetector(this, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScale(detector: ScaleGestureDetector): Boolean {
+                if (!scaleGestureChanged && (detector.scaleFactor > 1.12f || detector.scaleFactor < 0.89f)) {
+                    columns = if (detector.scaleFactor > 1f) 5 else 10
+                    scaleGestureChanged = true
+                    render()
+                }
+                return true
+            }
+        })
         requestMediaAccess()
     }
 
@@ -80,10 +82,10 @@ class MainActivity : AppCompatActivity() {
         val missing = permissions.filter {
             checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
         }
-        if (missing.isNotEmpty()) permissionLauncher.launch(missing.toTypedArray()) else loadMedia()
+        if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), 100) else loadMedia()
     }
 
-    private fun loadMedia() {
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {\n        super.onRequestPermissionsResult(requestCode, permissions, grantResults)\n        if (requestCode == 100) loadMedia()\n    }\n\n    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {\n        super.onActivityResult(requestCode, resultCode, data)\n        if (requestCode == 101) loadMedia()\n    }\n\n    private fun loadMedia() {
         items.clear()
         val collection = MediaStore.Files.getContentUri("external")
         val projection = arrayOf(
@@ -328,7 +330,7 @@ class MainActivity : AppCompatActivity() {
         if (uris.isEmpty()) return
         if (Build.VERSION.SDK_INT >= 30) {
             val request = MediaStore.createTrashRequest(contentResolver, uris, trash)
-            systemRequest.launch(IntentSenderRequest.Builder(request.intentSender).build())
+            startIntentSenderForResult(request.intentSender, 101, null, 0, 0, 0)
         }
         selected.clear()
     }
@@ -338,7 +340,7 @@ class MainActivity : AppCompatActivity() {
         if (uris.isEmpty()) return
         if (Build.VERSION.SDK_INT >= 30) {
             val request = MediaStore.createDeleteRequest(contentResolver, uris)
-            systemRequest.launch(IntentSenderRequest.Builder(request.intentSender).build())
+            startIntentSenderForResult(request.intentSender, 101, null, 0, 0, 0)
         }
         selected.clear()
     }
