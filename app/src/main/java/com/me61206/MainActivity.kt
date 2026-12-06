@@ -27,7 +27,7 @@ import kotlin.math.max
 
 private const val WHITE = Color.WHITE
 private const val BLACK = Color.BLACK
-private const val MUTED = 0xFF777777.toInt()
+private const val MUTED = WHITE
 
 class MainActivity : Activity() {
     private data class MediaItem(
@@ -40,7 +40,7 @@ class MainActivity : Activity() {
     private val filters = linkedSetOf<String>()
     private var sortBySize = true
     private var useAnd = false
-    private var columns = 5
+    private var columns = 10
     private var selectionMode = false
     private lateinit var root: LinearLayout
     private lateinit var grid: GridLayout
@@ -159,10 +159,10 @@ class MainActivity : Activity() {
         header.addView(label("MEDIA", 19f, WHITE, true), LinearLayout.LayoutParams(0, dp(34f), 1f))
         val logic = label(if (useAnd) "AND" else "OR", 12f, WHITE, true)
         logic.setOnClickListener { useAnd = !useAnd; render() }
-        header.addView(logic, LinearLayout.LayoutParams(dp(46f), dp(34f)))
+        header.addView(logic, LinearLayout.LayoutParams(0, dp(34f), 1f))
         val sort = label(if (sortBySize) "SIZE" else "DATE", 12f, WHITE, true)
         sort.setOnClickListener { sortBySize = !sortBySize; render() }
-        header.addView(sort, LinearLayout.LayoutParams(dp(48f), dp(34f)))
+        header.addView(sort, LinearLayout.LayoutParams(0, dp(34f), 1f))
         root.addView(header)
 
         val tabs = LinearLayout(this).apply {
