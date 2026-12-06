@@ -178,8 +178,8 @@ class MainActivity : Activity() {
                 setOnClickListener {
                     if (category == "全部") this@MainActivity.filters.clear()
                     else {
-                        filters.remove("全部")
-                        if (!filters.add(category)) filters.remove(category)
+                        this@MainActivity.filters.remove("全部")
+                        if (!this@MainActivity.filters.add(category)) this@MainActivity.filters.remove(category)
                     }
                     render()
                 }
